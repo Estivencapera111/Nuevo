@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PARQ — Sistema de Parqueadero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <span class="nav-logo">PARQ<span class="dot">.</span></span>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-item active" onclick="showSection('calcular', this)">Calcular</a></li>
+      <li><a href="#" class="nav-item" onclick="showSection('historial', this)">Historial</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="status-dot"></div>
+      <span class="status-text">Sistema activo</span>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- SECCIÓN CALCULAR -->
+    <section id="sec-calcular" class="section active">
+
+      <div class="section-header">
+        <h1 class="section-title">Calcular servicio</h1>
+        <p class="section-sub">// ingresa los datos del vehículo</p>
+      </div>
+
+      <!-- TARJETA FORMULARIO -->
+      <div class="card">
+
+        <!-- TIPO DE VEHÍCULO -->
+        <div class="field" style="margin-bottom:1.5rem;">
+          <span class="label">Tipo de vehículo</span>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="btn-auto" onclick="setTipo('auto')">
+              🚗 Automóvil
+            </button>
+            <button class="toggle-btn" id="btn-moto" onclick="setTipo('moto')">
+              🏍️ Moto
+            </button>
+          </div>
+        </div>
+
+        <!-- GRID DE CAMPOS -->
+        <div class="form-grid">
+          <div class="field">
+            <label class="label" for="placa">Placa</label>
+            <input class="input input-large" type="text" id="placa"
+              placeholder="ABC123" maxlength="6"
+              oninput="this.value = this.value.toUpperCase(); checkPicoPlaca()">
+          </div>
+
+          <div class="field">
+            <label class="label" for="tipo-hidden">Tarifa / min</label>
+            <input class="input input-large" type="text" id="tarifa-display"
+              value="$ 110" readonly style="color:var(--accent); cursor:default;">
+          </div>
+
+          <div class="field">
+            <label class="label" for="ingreso">Hora de ingreso</label>
+            <input class="input" type="time" id="ingreso">
+            <span class="hint">Formato 24h</span>
+          </div>
+
+          <div class="field">
+            <label class="label" for="salida">Hora de salida</label>
+            <input class="input" type="time" id="salida">
+            <span class="hint">Formato 24h</span>
+          </div>
+        </div>
+
+        <!-- ALERTA PICO Y PLACA -->
+        <div class="pico-info hidden" id="pico-alert">
+          <span class="pico-icon">⚠</span>
+          <div>
+            <strong>Pico y placa activo</strong>
+            <p id="pico-msg">Este vehículo no puede circular en este horario.</p>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="calcularTotal()">
+          Calcular total →
+        </button>
+      </div>
+
+      <!-- RESULTADO -->
+      <div class="result-card" id="result-card" style="display:none;">
+        <div class="result-header">
+          <h2>Resumen de cobro</h2>
+          <span class="badge" id="badge-tipo">AUTOMÓVIL</span>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="result-label">Placa</span>
+            <span class="result-value" id="res-placa">—</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Tiempo estacionado</span>
+            <span class="result-value" id="res-tiempo">—</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Tarifa aplicada</span>
+            <span class="result-value" id="res-tarifa">—</span>
+          </div>
+          <div class="result-item" id="row-descuento" style="display:none;">
+            <span class="result-label">Descuento (placa par)</span>
+            <span class="result-value descuento" id="res-descuento">-25%</span>
+          </div>
+          <div class="result-item total">
+            <span class="result-label">Total a pagar</span>
+            <span class="result-value" id="res-total">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGO -->
+      <div class="card" id="pago-card" style="display:none;">
+        <div class="section-header" style="margin-bottom:1.25rem;">
+          <h2 style="font-size:1.1rem; font-weight:700;">Registrar pago</h2>
+        </div>
+
+        <div class="total-display">
+          <span class="total-label">Cobro total</span>
+          <span class="total-amount" id="pago-total-display">$0</span>
+        </div>
+
+        <div class="field" style="margin-bottom:1.25rem;">
+          <label class="label" for="pago">¿Con cuánto paga el cliente?</label>
+          <input class="input input-large" type="number" id="pago"
+            placeholder="50000" min="0">
+        </div>
+
+        <button class="btn-primary" onclick="calcularCambio()">
+          Registrar pago →
+        </button>
+      </div>
+
+      <!-- CAMBIO -->
+      <div class="result-card" id="cambio-card" style="display:none;">
+        <div class="result-header">
+          <h2>Cambio a entregar</h2>
+          <span class="badge verde">PAGADO</span>
+        </div>
+
+        <div class="result-item" style="margin-bottom:1rem;">
+          <span class="result-label">Valor del cambio</span>
+          <span class="result-value descuento" id="res-cambio-total">$0</span>
+        </div>
+
+        <div class="cambio-lista" id="cambio-lista"></div>
+
+        <button class="btn-secondary" onclick="nuevaTransaccion()">
+          + Nueva transacción
+        </button>
+      </div>
+
+    </section>
+
+    <!-- SECCIÓN HISTORIAL -->
+    <section id="sec-historial" class="section">
+      <div class="section-header">
+        <h1 class="section-title">Historial</h1>
+        <p class="section-sub">// registro de servicios completados</p>
+      </div>
+
+      <div id="historial-container">
+        <div class="empty-state" id="empty-historial">
+          <span class="empty-icon">🗂</span>
+          <span>Sin registros aún</span>
+          <span>Los servicios completados aparecerán aquí</span>
+        </div>
+        <div class="historial-grid" id="historial-grid"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- INPUT oculto para tipo (usado por el JS) -->
+  <input type="hidden" id="tipo" value="auto">
+
+  <script src="parqueadero.js"></script>
+  <script>
+    // ─── UI helpers ────────────────────────────────────
+    function showSection(name, el) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(a => a.classList.remove('active'));
+      document.getElementById('sec-' + name).classList.add('active');
+      if (el) el.classList.add('active');
+    }
+
+    function setTipo(t) {
+      document.getElementById('tipo').value = t;
+      document.getElementById('btn-auto').classList.toggle('active', t === 'auto');
+      document.getElementById('btn-moto').classList.toggle('active', t === 'moto');
+      document.getElementById('tarifa-display').value = t === 'auto' ? '$ 110 / min' : '$ 80 / min';
+      checkPicoPlaca();
+    }
+
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + (type || '');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function fmtPesos(n) {
+      return '$ ' + n.toLocaleString('es-CO');
+    }
+
+    function fmtTiempo(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return m + ' min';
+      return h + 'h ' + (m > 0 ? m + 'min' : '');
+    }
+
+    // ─── Pico y placa básico (último dígito de placa) ──
+    const PICO_DIAS = {
+      1: [1, 2], 2: [3, 4], 3: [5, 6], 4: [7, 8], 5: [9, 0]
+    };
+    const PICO_HORAS = [[6*60, 9*60], [15*60, 20*60]];
+
+    function checkPicoPlaca() {
+      const tipo = document.getElementById('tipo').value;
+      const placa = document.getElementById('placa').value;
+      const alert = document.getElementById('pico-alert');
+      if (tipo !== 'auto' || placa.length < 6) { alert.classList.add('hidden'); return; }
+      const ultimo = parseInt(placa.slice(-1));
+      const hoy = new Date().getDay(); // 0=dom,1=lun...
+      const minutosActuales = new Date().getHours() * 60 + new Date().getMinutes();
+      const restrictos = PICO_DIAS[hoy] || [];
+      const enPico = PICO_HORAS.some(([ini, fin]) => minutosActuales >= ini && minutosActuales <= fin);
+      if (restrictos.includes(isNaN(ultimo) ? -1 : ultimo) && enPico) {
+        document.getElementById('pico-msg').textContent =
+          'Placa ' + placa + ' tiene restricción en este horario.';
+        alert.classList.remove('hidden');
+      } else {
+        alert.classList.add('hidden');
+      }
+    }
+
+    // ─── Override calcularTotal para actualizar la UI ──
+    const _calcOrig = calcularTotal;
+    window.calcularTotal = function () {
+      // Convertir time inputs (HH:MM) al formato esperado por el JS original
+      const inEl = document.getElementById('ingreso');
+      const saEl = document.getElementById('salida');
+
+      if (!inEl.value || !saEl.value) { showToast('Ingresa las horas de entrada y salida', 'error'); return; }
+      if (!document.getElementById('placa').value) { showToast('Ingresa la placa del vehículo', 'error'); return; }
+
+      // Convertir HH:MM a minutos directamente
+      const [ih, im] = inEl.value.split(':').map(Number);
+      const [sh, sm] = saEl.value.split(':').map(Number);
+      const minIngreso = ih * 60 + im;
+      const minSalida  = sh * 60 + sm;
+
+      if (minSalida <= minIngreso) { showToast('La hora de salida debe ser mayor que la de ingreso', 'error'); return; }
+
+      const tipo   = document.getElementById('tipo').value;
+      const placa  = document.getElementById('placa').value;
+      const mins   = minSalida - minIngreso;
+      const tarifa = tipo === 'auto' ? 110 : 80;
+      let total    = mins * tarifa;
+      total = Math.ceil(total / 50) * 50;
+
+      const ultimo = placa.slice(-1);
+      let descuento = false;
+      if (tipo === 'auto' && !isNaN(ultimo) && parseInt(ultimo) % 2 === 0) {
+        total *= 0.75;
+        descuento = true;
+      }
+      totalGlobal = Math.round(total);
+
+      // Mostrar resultado
+      document.getElementById('res-placa').textContent   = placa;
+      document.getElementById('res-tiempo').textContent  = fmtTiempo(mins);
+      document.getElementById('res-tarifa').textContent  = '$ ' + tarifa + ' / min';
+      document.getElementById('res-total').textContent   = fmtPesos(totalGlobal);
+      document.getElementById('badge-tipo').textContent  = tipo.toUpperCase();
+      document.getElementById('row-descuento').style.display = descuento ? 'flex' : 'none';
+      document.getElementById('pago-total-display').textContent = fmtPesos(totalGlobal);
+
+      document.getElementById('result-card').style.display = 'block';
+      document.getElementById('pago-card').style.display   = 'block';
+      document.getElementById('cambio-card').style.display = 'none';
+      showToast('Total calculado correctamente', 'success');
+
+      // Scroll al resultado
+      document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    // ─── Override calcularCambio para actualizar la UI ─
+    window.calcularCambio = function () {
+      const pago = parseInt(document.getElementById('pago').value);
+      if (isNaN(pago) || pago < totalGlobal) {
+        showToast('El pago es insuficiente', 'error');
+        document.getElementById('pago').classList.add('error');
+        return;
+      }
+      document.getElementById('pago').classList.remove('error');
+
+      let cambio = pago - totalGlobal;
+      document.getElementById('res-cambio-total').textContent = fmtPesos(cambio);
+
+      const denoms = [50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50];
+      const lista  = document.getElementById('cambio-lista');
+      lista.innerHTML = '';
+
+      denoms.forEach(d => {
+        const qty = Math.floor(cambio / d);
+        cambio %= d;
+        if (qty > 0) {
+          lista.innerHTML += `
+            <div class="cambio-item">
+              <span class="cambio-denom">$ ${d.toLocaleString('es-CO')}</span>
+              <span class="cambio-qty">× ${qty}</span>
+              <span class="cambio-subtotal">= $ ${(d * qty).toLocaleString('es-CO')}</span>
+            </div>`;
+        }
+      });
+
+      if (lista.innerHTML === '') {
+        lista.innerHTML = '<div class="cambio-item"><span class="cambio-denom">Sin cambio</span><span class="cambio-qty">—</span></div>';
+      }
+
+      document.getElementById('cambio-card').style.display = 'block';
+      document.getElementById('pago-card').style.display   = 'none';
+
+      // Guardar en historial
+      guardarHistorial();
+      showToast('Pago registrado exitosamente', 'success');
+      document.getElementById('cambio-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    // ─── Historial ─────────────────────────────────────
+    let historial = [];
+
+    function guardarHistorial() {
+      const tipo  = document.getElementById('tipo').value;
+      const placa = document.getElementById('placa').value;
+      const inVal = document.getElementById('ingreso').value;
+      const saVal = document.getElementById('salida').value;
+      historial.push({ tipo, placa, ingreso: inVal, salida: saVal, total: totalGlobal, hora: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) });
+      renderHistorial();
+    }
+
+    function renderHistorial() {
+      const grid  = document.getElementById('historial-grid');
+      const empty = document.getElementById('empty-historial');
+      if (historial.length === 0) { empty.style.display = 'flex'; grid.innerHTML = ''; return; }
+      empty.style.display = 'none';
+      grid.innerHTML = historial.slice().reverse().map(r => `
+        <div class="historial-item">
+          <div class="hist-field"><span class="hist-label">Placa</span><span class="hist-val">${r.placa}</span></div>
+          <div class="hist-field"><span class="hist-label">Tipo</span><span class="hist-val">${r.tipo}</span></div>
+          <div class="hist-field"><span class="hist-label">Entrada</span><span class="hist-val">${r.ingreso}</span></div>
+          <div class="hist-field"><span class="hist-label">Salida</span><span class="hist-val">${r.salida}</span></div>
+          <div class="hist-field"><span class="hist-label">Registrado</span><span class="hist-val">${r.hora}</span></div>
+          <div class="hist-field"><span class="hist-label">Total</span><span class="hist-val highlight">${fmtPesos(r.total)}</span></div>
+        </div>`).join('');
+    }
+
+    // ─── Nueva transacción ─────────────────────────────
+    function nuevaTransaccion() {
+      document.getElementById('placa').value    = '';
+      document.getElementById('ingreso').value  = '';
+      document.getElementById('salida').value   = '';
+      document.getElementById('pago').value     = '';
+      document.getElementById('result-card').style.display = 'none';
+      document.getElementById('pago-card').style.display   = 'none';
+      document.getElementById('cambio-card').style.display = 'none';
+      document.getElementById('pico-alert').classList.add('hidden');
+      setTipo('auto');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Lista para nueva transacción', '');
+    }
+
+    // Init
+    setTipo('auto');
+  </script>
+
+</body>
+</html>

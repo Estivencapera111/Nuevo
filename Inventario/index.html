@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="layout">
+
+    <!-- FORMULARIO -->
+    <section class="contenedor">
+
+      <header>
+        <p class="tag">— Inventario</p>
+        <h1>Nuevo Producto</h1>
+      </header>
+
+      <form id="formulario">
+
+        <fieldset>
+          <label for="nombre">Nombre del producto</label>
+          <input type="text" id="nombre" placeholder="Ej: Papas BBQ">
+        </fieldset>
+
+        <fieldset>
+          <label for="precio">Precio</label>
+          <input type="number" id="precio" placeholder="3500">
+        </fieldset>
+
+        <fieldset>
+          <label for="cantidad">Cantidad</label>
+          <input type="number" id="cantidad" placeholder="20">
+        </fieldset>
+
+        <button type="submit">Guardar Producto</button>
+
+        <p id="mensaje"></p>
+
+      </form>
+
+    </section>
+
+    <!-- TABLA -->
+    <section class="tabla-contenedor">
+
+      <h2>Productos Registrados</h2>
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Cantidad</th>
+          </tr>
+        </thead>
+
+        <tbody id="tablaProductos">
+
+        </tbody>
+
+      </table>
+
+    </section>
+
+  </main>
+
+  <!-- EL JS VA ASÍ -->
+  <script src="codigo.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+[
+  { "id": 101, "tipo": "Individual", "precio": 80000, "disponible": true },
+  { "id": 102, "tipo": "Individual", "precio": 80000, "disponible": false },
+  { "id": 201, "tipo": "Doble",      "precio": 140000, "disponible": true },
+  { "id": 202, "tipo": "Doble",      "precio": 140000, "disponible": true },
+  { "id": 301, "tipo": "Suite",      "precio": 250000, "disponible": false },
+  { "id": 302, "tipo": "Suite",      "precio": 250000, "disponible": true }
+]

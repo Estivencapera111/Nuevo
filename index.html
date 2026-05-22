@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programación Web I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a; --bg2: #111; --border: #222; --border2: #2e2e2e;
+      --text: #f0f0f0; --text2: #888; --text3: #555;
+      --accent: #e8ff4b; --accent2: #b8cc30; --green: #44ff88;
+      --mono: 'Space Mono', monospace; --sans: 'Syne', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: var(--sans); min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 2rem; height: 60px;
+    }
+    .nav-logo { font-weight: 800; font-size: 1.2rem; letter-spacing: 0.08em; margin-right: auto; }
+    .dot { color: var(--accent); }
+    .status { display: flex; align-items: center; gap: 0.5rem; }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .status-text { font-family: var(--mono); font-size: 0.7rem; color: var(--text3); }
+ 
+    .hero {
+      text-align: center; padding: 4rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-tag {
+      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+      border: 1px solid rgba(232,255,75,0.3); border-radius: 99px;
+      padding: 0.3rem 0.9rem; display: inline-block; margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.75rem;
+    }
+    .hero p { font-family: var(--mono); font-size: 0.8rem; color: var(--text2); }
+ 
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem; max-width: 900px; margin: 3rem auto;
+      padding: 0 1.5rem 5rem;
+    }
+    .card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+      text-decoration: none; color: var(--text);
+      transition: border-color 0.2s, transform 0.2s;
+      display: flex; flex-direction: column; gap: 0.75rem;
+      border-top: 2px solid var(--border2);
+    }
+    .card:hover {
+      border-color: var(--accent); border-top-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .card-num {
+      font-family: var(--mono); font-size: 0.65rem; color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 700; }
+    .card-desc { font-family: var(--mono); font-size: 0.72rem; color: var(--text2); flex: 1; }
+    .card-arrow {
+      font-family: var(--mono); font-size: 0.75rem; color: var(--text3);
+      margin-top: 0.5rem; transition: color 0.2s;
+    }
+    .card:hover .card-arrow { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <span class="nav-logo">EC<span class="dot">.</span></span>
+    <div class="status">
+      <div class="status-dot"></div>
+      <span class="status-text">Programación Web I — 2025</span>
+    </div>
+  </nav>
+ 
+  <div class="hero">
+    <span class="hero-tag">Portafolio de trabajos</span>
+    <h1>Programación<br>para la Web I</h1>
+    <p>// Estiven Capera — selecciona un proyecto</p>
+  </div>
+ 
+  <div class="grid">
+    <a class="card" href="/Inventario/index.html">
+      <span class="card-num">01 —</span>
+      <span class="card-title">Login y Registro</span>
+      <span class="card-desc">//Sistema de autenticación con localStorage y recuperación de contraseña.</span>
+      <span class="card-arrow">Abrir →</span>
+    </a>
+    <a class="card" href="/Parqueadero/index.html">
+      <span class="card-num">02 —</span>
+      <span class="card-title">Parqueadero</span>
+      <span class="card-desc">//Cálculo de tarifas, pico y placa, cambio en billetes y registro de historial.</span>
+      <span class="card-arrow">Abrir →</span>
+    </a>
+    <a class="card" href="/Lista de tareas/index.html">
+      <span class="card-num">03 —</span>
+      <span class="card-title">Lista De Tareas.</span>
+      <span class="card-desc">//Sistema de tareas con prioridades, categorías y almacenamiento local. </span>
+      <span class="card-arrow">Abrir →</span>
+    </a>
+    <a class="card" href="/Login y registro/index.html">
+      <span class="card-num">04 —</span>
+      <span class="card-title">Login y Registro.</span>
+      <span class="card-desc">// Autenticación segura con recuperación de contraseña y validaciones.</span>
+      <span class="card-arrow">Abrir →</span>
+    </a>
+    <a class="card" href="/lista de tareas word/index.html">
+      <span class="card-num">05 —</span>
+      <span class="card-title">Lista de tareas(WORD)</span>
+      <span class="card-desc">//Gestión avanzada de tareas con filtros, estados y edición dinámica.</span>
+      <span class="card-arrow">Abrir →</span>
+    </a>
+    <a class="card" href="Reservas de hotel/index.html">
+      <span class="card-num">06 —</span>
+      <span class="card-title">Reservas de hotel</span>
+      <span class="card-desc">//Sistema de reservas con disponibilidad, registro y control de huéspedes.</span>
+      <span class="card-arrow">Abrir →</span>
+    </a>
+  </div>
+</body>
+</html>

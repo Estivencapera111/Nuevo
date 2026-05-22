@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservas de Hotel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Sistema de Reservas de Hotel</h1>
+
+  <div id="controles">
+    <button id="btn-todas" class="activo" onclick="cambiarFiltro('todas')">Todas</button>
+    <button id="btn-disponibles" onclick="cambiarFiltro('disponibles')">Disponibles</button>
+    <button id="btn-ocupadas" onclick="cambiarFiltro('ocupadas')">Ocupadas</button>
+  </div>
+
+  <div id="estadisticas"></div>
+
+  <table id="tabla">
+    <thead>
+      <tr>
+        <th>Habitación</th>
+        <th>Tipo</th>
+        <th>Precio/noche</th>
+        <th>Estado</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody id="cuerpoTabla"></tbody>
+  </table>
+
+  <div id="mensaje"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
